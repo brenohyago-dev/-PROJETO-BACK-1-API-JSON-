@@ -1,73 +1,104 @@
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Explorador NASA - Projeto Flask MVC</title>
-  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NASA Space Gallery — Web API MVC</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
+    <header class="nasa-header">
+        <div class="container header-content">
+            <div class="brand">
+                <span class="badge">NASA API</span>
+                <h1>Galeria Espacial &amp; Telemetria</h1>
+            </div>
+            <p class="subtitle">Arquitetura MVC • Python Flask • MySQL Docker</p>
+        </div>
+    </header>
 
-  <header class="header">
-    <nav class="nav-container">
-      <div class="nav-left">
-        <span class="explore"><i class="fas fa-bars"></i> Explore</span>
-        <div class="search-wrap">
-          <i class="fas fa-search search-icon"></i>
-          <input class="search" id="searchInput" placeholder="Pesquisar fotos no MySQL...">
-        </div>
-      </div>
-      <div class="logo">
-        <img src="https://upload.wikimedia.org/wikipedia/commons/e/e5/NASA_logo.svg" alt="NASA Logo">
-      </div>
-      <div class="nav-right">
-        <a href="#"><i class="fas fa-calendar-alt"></i> News & Events</a>
-        <a href="#"><i class="fas fa-film"></i> Multimedia</a>
-        <a href="#"><i class="fas fa-tv"></i> NASA+</a>
-        <span class="live"><i class="fas fa-circle live-dot"></i> LIVE</span>
-      </div>
-    </nav>
-  </header>
+    <main class="container">
+        <section class="painel-acesso">
+            <div id="area-login">
+                <div class="linha-login">
+                    <span class="rotulo-acesso">Acesso de Pesquisador:</span>
+                    <input type="email" id="campo-email" placeholder="E-mail (ex: carl.sagan@nasa.gov)">
+                    <input type="password" id="campo-senha" placeholder="Senha (123456)">
+                    <button type="button" class="btn-acao" onclick="fazerLogin()">Entrar</button>
+                    <button type="button" class="btn-secundario" onclick="mostrarFormulario()">+ Nova Foto</button>
+                </div>
+                <p id="aviso-login" class="aviso-sistema"></p>
+            </div>
 
-  <main>
-    <section class="news">
-      <div class="container">
-        <span class="news-time">LIVE 1:45 p.m. EDT (1745 UTC)</span>
-        <div class="line"></div>
-        <div class="news-grid">
-          <div class="news-title-wrap">
-            <img src="https://www.nasa.gov/wp-content/uploads/2026/02/54932690834-554a3bc4d2-o.jpg?resize=200,200" alt="News Conference">
-            <h2>News Conference</h2>
-          </div>
-          <p class="news-text">NASA will host a news conference on NASA astronaut Anil Menon's upcoming mission to the ISS.</p>
-          <div class="arrow"><i class="fas fa-arrow-right"></i></div>
-        </div>
-      </div>
-    </section>
+            <div id="area-logado" style="display: none;">
+                <div class="barra-usuario">
+                    <span>Pesquisador conectado: <strong id="nome-usuario-logado"></strong></span>
+                    <div class="acoes-usuario">
+                        <button type="button" class="btn-acao" onclick="mostrarFormulario()">+ Nova Foto</button>
+                        <button type="button" class="btn-sair" onclick="sair()">Sair</button>
+                    </div>
+                </div>
+            </div>
 
-    <section class="hero">
-      <div class="hero-inner">
-        <h1>Humans in Space</h1>
-        <p>Exploração espacial e acervo astronómico integrado com API Python/Flask e banco de dados MySQL.</p>
-        <button>NASA's SpaceX Crew-13</button>
-      </div>
-    </section>
+            <div id="painel-cadastro" class="painel-cadastro" style="display: none;">
+                <h2 class="titulo-painel">Cadastrar Nova Captura Espacial</h2>
+                <div class="grade-campos">
+                    <div class="grupo-campo">
+                        <label for="campo-titulo">Título da Captura</label>
+                        <input type="text" id="campo-titulo" placeholder="Ex: Nebulosa de Órion">
+                    </div>
+                    <div class="grupo-campo">
+                        <label for="campo-categoria">Categoria</label>
+                        <select id="campo-categoria">
+                            <option value="Nebulosas">Nebulosas</option>
+                            <option value="Exploração Planetária">Exploração Planetária</option>
+                            <option value="Galáxias">Galáxias</option>
+                            <option value="Missões Apollo">Missões Apollo</option>
+                            <option value="Espaço Profundo">Espaço Profundo</option>
+                        </select>
+                    </div>
+                    <div class="grupo-campo">
+                        <label for="campo-data">Data de Publicação</label>
+                        <input type="date" id="campo-data">
+                    </div>
+                    <div class="grupo-campo">
+                        <label for="campo-url">URL da Imagem (https://...)</label>
+                        <input type="url" id="campo-url" placeholder="https://images-assets.nasa.gov/...">
+                    </div>
+                </div>
+                <div class="grupo-campo campo-bloco">
+                    <label for="campo-descricao">Descrição Científica</label>
+                    <textarea id="campo-descricao" rows="3" placeholder="Descreva os detalhes da captura espacial..."></textarea>
+                </div>
+                <div class="acoes-formulario">
+                    <button type="button" class="btn-acao" onclick="salvarFoto()">Salvar na Galeria</button>
+                </div>
+                <p id="aviso-cadastro" class="aviso-sistema"></p>
+            </div>
+        </section>
 
-    <section class="gallery">
-      <div class="container">
-        <h2>Galeria de Imagens (MySQL Database)</h2>
-        <div id="galleryGrid" class="gallery-grid"></div>
-        <div class="pagination-container">
-          <button class="pagination-btn" onclick="paginaAnterior()"><i class="fas fa-chevron-left"></i> Anterior</button>
-          <span class="pagination-info" id="infoPagina">Página 1</span>
-          <button class="pagination-btn" onclick="proximaPagina()">Próxima <i class="fas fa-chevron-right"></i></button>
-        </div>
-      </div>
-    </section>
-  </main>
+        <section class="controls-bar">
+            <div class="filter-group">
+                <button class="btn-filter" onclick="carregarFotos('/api/fotos')">Todas as Capturas</button>
+                <button class="btn-filter" onclick="carregarFotos('/api/usuarios/1/fotos')">Dr. Carl Sagan (ID 1)</button>
+                <button class="btn-filter" onclick="carregarFotos('/api/usuarios/2/fotos')">Dra. Katherine Johnson (ID 2)</button>
+            </div>
+            <div class="api-links">
+                <a href="/api/fotos" target="_blank" class="api-badge">JSON: /api/fotos ↗</a>
+            </div>
+        </section>
 
-  <script src="{{ url_for('static', filename='script.js') }}"></script>
+        <div id="status-message" class="status-message">Carregando registros espaciais do banco de dados...</div>
+
+        <section id="galeria-grid" class="galeria-grid"></section>
+    </main>
+
+    <footer class="nasa-footer">
+        <div class="container">
+            <p>Projeto Acadêmico Back-End • Padrão MVC com Flask e MySQL</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
 </body>
 </html>
