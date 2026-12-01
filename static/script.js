@@ -1,69 +1,150 @@
-let paginaAtual = 1;
-const porPagina = 4;
+async function verificarLogin() {
+    let resposta = await fetch('/api/login');
+    let resultado = await resposta.json();
 
-async function carregarGaleria() {
-    const termoInput = document.getElementById('searchInput');
-    const termo = termoInput ? termoInput.value : '';
-    const grid = document.getElementById('galleryGrid');
-    const infoPagina = document.getElementById('infoPagina');
-
-    if (!grid) return;
-
-    grid.innerHTML = '<p style="color:#a0aec0; text-align:center; grid-column: 1/-1;">A carregar dados do MySQL...</p>';
-
-    try {
-        const res = await fetch(`/api/fotos?page=${paginaAtual}&per_page=${porPagina}&q=${encodeURIComponent(termo)}`);
-        const data = await res.json();
-
-        grid.innerHTML = '';
-
-        if (!data.resultados || data.resultados.length === 0) {
-            grid.innerHTML = '<p style="color:#a0aec0; text-align:center; grid-column: 1/-1;">Nenhuma imagem encontrada no banco de dados.</p>';
-            return;
-        }
-
-        data.resultados.forEach(foto => {
-            const card = document.createElement('div');
-            card.className = 'gallery-card';
-            card.innerHTML = `
-                <img src="${foto.url_imagem}" alt="${foto.titulo}" onerror="this.src='https://via.placeholder.com/300x200/15192b/ffffff?text=NASA+Image'">
-                <div class="gallery-content">
-                    <h3>${foto.titulo}</h3>
-                    <p><i class="fas fa-user-astronaut"></i> Autor: ${foto.autor}</p>
-                </div>
-            `;
-            grid.appendChild(card);
-        });
-
-        if (infoPagina) {
-            infoPagina.textContent = `Página ${data.pagina}`;
-        }
-    } catch (err) {
-        console.error(err);
-        grid.innerHTML = '<p style="color:#fc8181; text-align:center; grid-column: 1/-1;">Erro ao comunicar com a API Flask.</p>';
-    }
+    if (resultado.logado == true) {
+        document.getElementById('area-login').style.display = 'none';
+        document.getElementById('area-logado').style.display = 'block';
+        document.getElementById('nome-usuario-logado').innerText = resultado.usuario.nome + ' (' + resultado.usuario.cargo + ')';
+    } else {
+        document.getElementById('area-login').style.display = 'block';
+        document.getElementById('area-logado').style.display = 'none';
+        document.getElementById('painel-cadastro').style.display = 'none';
+    }
 }
 
-function proximaPagina() {
-    paginaAtual++;
-    carregarGaleria();
+async function fazerLogin() {
+    let email = document.getElementById('campo-email').value;
+    let senha = document.getElementById('campo-senha').value;
+    let aviso = document.getElementById('aviso-login');
+
+    try {
+        let resposta = await fetch('/api/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: email, senha: senha })
+        });
+
+        let resultado = await resposta.json();
+
+        if (resposta.status == 200) {
+            aviso.innerText = '';
+            document.getElementById('campo-email').value = '';
+            document.getElementById('campo-senha').value = '';
+            verificarLogin();
+        } else {
+            aviso.innerText = resultado.mensagem;
+            aviso.style.color = '#ff7b66';
+        }
+    } catch (erro) {
+        aviso.innerText = 'Erro ao conectar com o servidor.';
+        aviso.style.color = '#ff7b66';
+    }
 }
 
-function paginaAnterior() {
-    if (paginaAtual > 1) {
-        paginaAtual--;
-        carregarGaleria();
-    }
+async function sair() {
+    await fetch('/api/login', {
+        method: 'DELETE'
+    });
+    verificarLogin();
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-    carregarGaleria();
+function mostrarFormulario() {
+    let painel = document.getElementById('painel-cadastro');
+    document.getElementById('aviso-cadastro').innerText = '';
 
-    const searchInput = document.getElementById('searchInput');
-    if (searchInput) {
-        searchInput.addEventListener('input', () => {
-            paginaAtual = 1;
-            carregarGaleria();
-        });
-    }
-});
+    if (painel.style.display == 'none') {
+        painel.style.display = 'block';
+    } else {
+        painel.style.display = 'none';
+    }
+}
+
+async function salvarFoto() {
+    let dadosFoto = {
+        titulo: document.getElementById('campo-titulo').value,
+        categoria: document.getElementById('campo-categoria').value,
+        data_publicacao: document.getElementById('campo-data').value,
+        url_imagem: document.getElementById('campo-url').value,
+        descricao: document.getElementById('campo-descricao').value
+    };
+
+    let aviso = document.getElementById('aviso-cadastro');
+
+    try {
+        let resposta = await fetch('/api/fotos', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(dadosFoto)
+        });
+
+        let resultado = await resposta.json();
+
+        if (resposta.status == 201) {
+            aviso.innerText = resultado.mensagem;
+            aviso.style.color = '#4ade80';
+
+            document.getElementById('campo-titulo').value = '';
+            document.getElementById('campo-data').value = '';
+            document.getElementById('campo-url').value = '';
+            document.getElementById('campo-descricao').value = '';
+
+            carregarFotos('/api/fotos');
+        } else {
+            aviso.innerText = resultado.mensagem;
+            aviso.style.color = '#ff7b66';
+        }
+    } catch (erro) {
+        aviso.innerText = 'Erro ao salvar a foto.';
+        aviso.style.color = '#ff7b66';
+    }
+}
+
+async function carregarFotos(rota) {
+    let galeria = document.getElementById('galeria-grid');
+    let status = document.getElementById('status-message');
+
+    status.style.display = 'block';
+    status.innerText = 'Buscando registros na API...';
+    galeria.innerHTML = '';
+
+    try {
+        let resposta = await fetch(rota);
+        let resultado = await resposta.json();
+        let fotos = resultado.dados;
+
+        if (fotos.length == 0) {
+            status.innerText = 'Nenhuma captura espacial encontrada.';
+            return;
+        }
+
+        status.style.display = 'none';
+
+        for (let i = 0; i < fotos.length; i++) {
+            let foto = fotos[i];
+
+            galeria.innerHTML += `
+                <article class="foto-card">
+                    <img src="${foto.url_imagem}" alt="${foto.titulo}">
+                    <div class="card-body">
+                        <div class="card-meta">
+                            <span>${foto.categoria}</span>
+                            <span>${foto.data_publicacao}</span>
+                        </div>
+                        <h2 class="card-title">${foto.titulo}</h2>
+                        <p class="card-desc">${foto.descricao}</p>
+                        <div class="card-footer">
+                            <strong>Pesquisador:</strong> ${foto.autor_nome} (${foto.autor_cargo})
+                        </div>
+                    </div>
+                </article>
+            `;
+        }
+    } catch (erro) {
+        status.style.display = 'block';
+        status.innerText = 'Falha na comunicação com o servidor.';
+    }
+}
+
+verificarLogin();
+carregarFotos('/api/fotos');
