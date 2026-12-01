@@ -1,15 +1,17 @@
-from flask import Flask, render_template
+from flask import Flask
+from config import CHAVE_SECRETA
 from controllers.foto_controller import foto_bp
+from controllers.usuario_controller import usuario_bp
 
 app = Flask(__name__)
+app.config['JSON_AS_ASCII'] = False
+app.secret_key = CHAVE_SECRETA
 
-# Registra o Blueprint com as rotas da API JSON
+app.config['SESSION_COOKIE_HTTPONLY'] = True
+app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
+
 app.register_blueprint(foto_bp)
-
-# Rota principal para carregar a interface da NASA (index.html)
-@app.route('/')
-def index():
-    return render_template('index.html')
+app.register_blueprint(usuario_bp)
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run(host='0.0.0.0', port=5000, debug=True)
