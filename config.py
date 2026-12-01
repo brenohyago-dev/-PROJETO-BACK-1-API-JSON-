@@ -1,10 +1,9 @@
-import mysql.connector
+CONFIG_BANCO = {
+    'host': 'localhost',
+    'port': 3306,
+    'user': 'root',
+    'password': 'rootpassword',
+    'database': 'nasa_db'
+}
 
-def get_db_connection():
-    connection = mysql.connector.connect(
-        host="localhost",
-        user="root",
-        password="rootpassword",
-        database="nasa_db"
-    )
-    return connection
+CHAVE_SECRETA = 'chave_secreta_galeria_nasa_projeto2'
