@@ -1,19 +1,22 @@
-# 🚀 Projeto Web API (Breno Hyago e Rodrigo Yuzo)- Galeria NASA (Flask + MySQL + MVC)
+# Projeto Web API - Galeria NASA (Projeto 2)
 
-Aplicação Web API JSON desenvolvida em **Python com Flask**, utilizando a arquitetura **MVC** e integrada com **MySQL no Docker**.
+Continuação do Projeto 1 da disciplina de Programação Web Back-End, adicionando autenticação por sessão, controle de permissão, inserção de registros, validação de entrada e segurança web sobre a arquitetura **MVC (Flask + MySQL)**.
 
-## 🛠️ Tecnologias Utilizadas
-- **Backend:** Python, Flask, `mysql-connector-python`
-- **Banco de Dados:** MySQL (Docker Container)
-- **Frontend:** HTML5, CSS3, JavaScript (Fetch API)
+## Rotas REST da API
+GET /api/fotos: Lista todas as capturas espaciais.
+GET /api/usuarios/<id>/fotos: Filtra capturas por pesquisador.
+POST /api/fotos: Insere uma nova foto (restrito a usuários logados).
+POST /api/login: Autentica o pesquisador e inicia a sessão.
+GET /api/login: Verifica se há sessão ativa.
+DELETE /api/login: Encerra a sessão (logout).
 
-## 📌 Requisitos da API
-- `GET /` — Interface visual (Frontend NASA)
-- `GET /api/fotos` — Lista todas as fotos com suporte a paginação (`page`, `per_page`) e filtro (`q`)
-- `GET /api/usuarios/<id>/fotos` — Lista as fotos associadas a um utilizador específico
+## Credenciais de Teste
+**E-mail:** carl.sagan@nasa.gov | **Senha:** 123456
+**E-mail:** katherine.j@nasa.gov | **Senha:** 123456
 
-## ⚙️ Como Executar o Projeto
-
-1. **Iniciar a Base de Dados no Docker:**
-   ```bash
-   docker start mysql-projeto
+## Como Executar
+Atualize o banco de dados no container Docker:
+   
+bash
+   docker start mysql-projeto
+   docker exec -i mysql-projeto mysql -uroot -prootpassword < database.sql
